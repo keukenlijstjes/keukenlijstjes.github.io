@@ -33,15 +33,24 @@ button:focus-visible{outline:3px solid #000;outline-offset:3px}
 <p id="melding" role="status"></p>
 </main>
 <script>
-// Elk ingrediënt op een eigen regel, zodat een lijst-app ze kan splitsen.
-const tekst = [...document.querySelectorAll('#lijst li')].map(li => li.textContent.trim()).join('\n');
+const items = [...document.querySelectorAll('#lijst li')].map(li => li.textContent.trim());
+const tekst = items.join('\n');
+// Herinneringen op iPhone maakt alleen aparte items als de lijst ook als html-lijst op het klembord staat.
+const html = `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
+function kopieer() {
+  if (!window.ClipboardItem) return navigator.clipboard.writeText(tekst);
+  return navigator.clipboard.write([new ClipboardItem({
+    'text/plain': new Blob([tekst], { type: 'text/plain' }),
+    'text/html': new Blob([html], { type: 'text/html' })
+  })]);
+}
 const melding = document.getElementById('melding');
 const knop = document.getElementById('kopieer');
 const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
 if (iphone) knop.textContent = 'Kopieer en open Herinneringen';
 knop.addEventListener('click', async () => {
   try {
-    await navigator.clipboard.writeText(tekst);
+    await kopieer();
     melding.textContent = iphone
       ? 'Gekopieerd. Open Boodschappen in Herinneringen, maak een nieuw item en plak.'
       : 'Gekopieerd. Open je boodschappenlijst, maak een nieuw item en plak.';
