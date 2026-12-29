@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Boodschappenlijst: chocolade moelleux</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font:400 19px/1.45 "Inter Display",Inter,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:30rem;margin:0 auto;padding:32px 24px}
+h1{margin:0 0 6px;color:#1c36cf;font-size:42px;line-height:1.05;font-weight:500;letter-spacing:-.03em}
+p{margin:0}
+ul{list-style:none;margin:28px 0 32px;padding:0}
+li{padding:9px 0}
+button{display:block;width:100%;min-height:56px;margin:0 0 12px;padding:12px 20px;border:2px solid #1c36cf;border-radius:28px;background:#1c36cf;color:#fff;font:inherit;font-weight:500;cursor:pointer}
+button:focus-visible{outline:3px solid #000;outline-offset:3px}
+#melding{min-height:1.5em;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Chocolade moelleux</h1>
+<p>Voor 8 stuks</p>
+<ul id="lijst">
+<li>180 g boter</li>
+<li>200 g kristalsuiker</li>
+<li>180 g pure chocolade</li>
+<li>4 eieren</li>
+<li>60 g bloem</li>
+</ul>
+<button id="kopieer" type="button">Kopieer de lijst</button>
+<p id="melding" role="status"></p>
+</main>
+<script>
+// Elk ingrediënt op een eigen regel, zodat een lijst-app ze kan splitsen.
+const tekst = [...document.querySelectorAll('#lijst li')].map(li => li.textContent.trim()).join('\n');
+const melding = document.getElementById('melding');
+const knop = document.getElementById('kopieer');
+const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+if (iphone) knop.textContent = 'Kopieer en open Herinneringen';
+knop.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(tekst);
+    melding.textContent = iphone
+      ? 'Gekopieerd. Open Boodschappen in Herinneringen, maak een nieuw item en plak.'
+      : 'Gekopieerd. Open je boodschappenlijst, maak een nieuw item en plak.';
+    // Deze link is niet officieel door Apple beschreven. Werkt hij niet meer, dan is de lijst toch al gekopieerd.
+    if (iphone) location.href = 'x-apple-reminderkit://';
+  } catch {
+    getSelection().selectAllChildren(document.getElementById('lijst'));
+    melding.textContent = 'Kopiëren lukt niet vanzelf. De lijst is geselecteerd, kopieer ze zelf.';
+  }
+});
+</script>
+</body>
+</html>
